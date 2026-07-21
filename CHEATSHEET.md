@@ -247,7 +247,6 @@ Leader key: `<Space>`
 
 | Key | Mode | Description |
 |-----|------|-------------|
-| `<Space>ot` | n | Toggle opencode panel |
 | `<Space>oa` | n/x | Ask opencode (sends selection/context) |
 | `<Space>om` | n/x | Select opencode action |
 | `<Space>or` | n/x | Add range to opencode (operator) |
