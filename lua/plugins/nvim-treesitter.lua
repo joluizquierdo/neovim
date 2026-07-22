@@ -33,6 +33,7 @@ treesitter.install({
 	"yaml",
 	"vim",
 	"vimdoc",
+	"nix",
 })
 
 -- Enable TreeSitter highlight ,indentation and folding

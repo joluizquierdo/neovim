@@ -162,6 +162,8 @@ require("mason-lspconfig").setup({
 		"tflint",
 		"dockerls",
 		"docker_compose_language_service",
+		-- nix
+		"nil_ls",
 	},
 })
 
@@ -265,6 +267,7 @@ conform.setup({
 		lua = { "stylua" },
 		javascript = { "prettier" },
 		typescript = { "prettier" },
+		nix = { "nixfmt" },
 	},
 	format_on_save = function(bufnr)
 		-- Disable with a global or buffer-local variable

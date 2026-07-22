@@ -91,6 +91,7 @@ his nice guide about Neovim setup in 2026 and explaining the virtues of Neovim
 | `opentofu` | Terraform formatter (`tofu_fmt`) | `brew install opentofu` |
 | `tflint` | Terraform linter | `brew install tflint` |
 | `tfsec` | Terraform security linter | `brew install tfsec` |
+| `nixfmt` | Nix formatter | `nix profile install nixpkgs#nixfmt` |
 
 ## Installation
 
@@ -139,6 +140,7 @@ Languages are supported through a combination of Treesitter (syntax highlighting
 | Terraform / OpenTofu | ✓ | `tofu_ls` | `tofu_fmt` | `tflint`, `tfsec` |
 | Dockerfile | ✓ | — | — | — |
 | Vim / Vimdoc | ✓ | — | — | — |
+| Nix | ✓ | `nil` | `nixfmt` | — |
 
 ---
 
