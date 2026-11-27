@@ -40,6 +40,21 @@ Leader key: `<Space>`
 | `*` / `#` | n | Search word under cursor forward / backward |
 | `n` / `N` | n | Next / prev search match, centred |
 
+## Quickfix
+
+| Command | Description |
+|---------|-------------|
+| `:copen` / `:cclose` | Open / close quickfix window |
+| `:cnext` / `:cprev` | Jump to next / previous quickfix entry |
+| `:cfirst` / `:clast` | Jump to first / last quickfix entry |
+| `:colder` / `:cnewer` | Older / newer quickfix list (undo `:Cfilter`) |
+| `:Cfilter /pat/` | Keep only quickfix entries matching `pat` |
+| `:Cfilter! /pat/` | Remove quickfix entries matching `pat` |
+| `:Lfilter /pat/` | Same as `:Cfilter` but for the location list |
+| `:cdo {cmd}` | Run `{cmd}` on every quickfix entry (e.g. `:cdo %s/old/new/gc`) |
+| `:cfdo {cmd}` | Run `{cmd}` once per file in the quickfix list (e.g. `:cfdo update` saves all) |
+| `:ldo` / `:lfdo` | Same as `:cdo` / `:cfdo` but for the location list |
+
 ## Editing
 
 | Key | Mode | Description |

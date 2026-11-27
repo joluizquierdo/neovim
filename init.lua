@@ -9,5 +9,8 @@ if vim.fn.isdirectory(cache_dir) == 0 then
 	vim.fn.mkdir(cache_dir, "p")
 end
 
+-- Enable bundled cfilter plugin (:Cfilter / :Lfilter to filter quickfix/location lists)
+vim.cmd.packadd("cfilter")
+
 -- Plugins
 require("plugins")
