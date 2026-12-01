@@ -165,8 +165,9 @@ Languages are supported through a combination of Treesitter (syntax highlighting
     └── plugins/
         ├── init.lua           # Requires every plugin file in load order
         ├── blink-cmp.lua      # Autocompletion (blink.cmp)
-        ├── gitsigns.lua       # Git hunk indicators in the sign column
-        ├── harpoon.lua        # File bookmarks (harpoon2)
+         ├── gitsigns.lua       # Git hunk indicators in the sign column
+         ├── grug-far.lua       # Find and replace across files with live diff preview
+         ├── harpoon.lua        # File bookmarks (harpoon2)
         ├── kanagawa.lua       # Colorscheme
         ├── lualine.lua        # Status line (lualine.nvim + nvim-web-devicons)
          ├── mininvim.lua       # mini.nvim: ai, surround, pairs, comment, trailspace, notify, icons

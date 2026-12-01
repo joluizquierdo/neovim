@@ -55,6 +55,46 @@ Leader key: `<Space>`
 | `:cfdo {cmd}` | Run `{cmd}` once per file in the quickfix list (e.g. `:cfdo update` saves all) |
 | `:ldo` / `:lfdo` | Same as `:cdo` / `:cfdo` but for the location list |
 
+## Find & Replace (grug-far)
+
+Global keymaps:
+
+| Key | Mode | Description |
+|-----|------|-------------|
+| `<Space>rr` | n | Find and replace in files (grug-far) |
+| `<Space>rw` | n | Replace word under cursor in files (grug-far) |
+| `<Space>rr` | x | Find and replace selection in files (grug-far) |
+
+Buffer-local keys inside the grug-far window (`<localleader>` = `\`):
+
+| Key | Action |
+|-----|--------|
+| `\r` | Replace all results |
+| `\s` | Sync all (write edited result lines back to files) |
+| `\l` | Sync current line |
+| `\q` | Send results to quickfix list |
+| `\c` | Close |
+| `\o` | Open location (stay in grug-far) |
+| `<Enter>` | Go to location |
+| `\i` | Preview location in floating window |
+| `<Up>` / `<Down>` | Open prev / next location |
+| `\j` / `\k` | Apply next / prev (sync + remove line) |
+| `\b` | Abort running search/replace |
+| `\t` / `\a` | Open / add search history |
+| `\f` | Refresh search |
+| `\e` | Swap engine (ripgrep / ast-grep) |
+| `\x` | Swap replacement interpreter (plain / lua / vimscript) |
+| `<Tab>` / `<S-Tab>` | Cycle input fields |
+| `g?` | Help |
+
+Tips:
+
+- Type `<qflist>` in the **Paths** input to limit search/replace to files in the quickfix list (e.g. sent from Telescope with `<C-q>`).
+- Deleting result lines excludes them from Replace / Sync All.
+- Results show an inline before→after diff of the replacement (`showReplaceDiff` is on by default).
+- Exclude directories with negated ripgrep globs: put `!**/node_modules/**` (one per line) in **Files Filter**, or `--glob=!**/dist/**` in **Flags**. `.gitignore` is respected automatically, so only add non-ignored dirs.
+- Hidden files (e.g. `.github/`) are searched by default — grug-far is configured with `--hidden --glob=!.git/`, same as Telescope.
+
 ## Editing
 
 | Key | Mode | Description |

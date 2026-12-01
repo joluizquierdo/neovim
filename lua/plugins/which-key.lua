@@ -11,6 +11,7 @@ require("which-key").setup({
 		{ "<leader>os", group = "session" },
 		{ "<leader>p", group = "project" },
 		{ "<leader>q", group = "quit" },
+		{ "<leader>r", group = "search & replace (grug-far)" },
 		{ "<leader>b", group = "buffer" },
 		{ "<leader>t", group = "toggle" },
 		{ "<leader>d", group = "diagnostics" },

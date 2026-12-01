@@ -17,6 +17,9 @@ require("plugins.mininvim")
 -- Fuzzy find project files
 require("plugins.telescope")
 
+-- Find and replace across files with live preview
+require("plugins.grug-far")
+
 -- Bookmark files within a project
 require("plugins.harpoon")
 
