@@ -35,7 +35,9 @@ Entry point: `init.lua` → `lua/config/` → `lua/plugins/` → `lua/utils/`.
     │   ├── undotree.lua
     │   └── which-key.lua
     └── utils/
-        └── statusline.lua     # Custom statusline (no plugin)
+        └── rust-script.lua    # rust-script linting + dedicated rust-analyzer client
+├── scripts/
+│   └── rust-script-clippy     # clippy wrapper for rust-script files (used by nvim-lint)
 ```
 
 ---

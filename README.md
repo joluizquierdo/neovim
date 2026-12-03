@@ -92,6 +92,7 @@ his nice guide about Neovim setup in 2026 and explaining the virtues of Neovim
 | `tflint` | Terraform linter | `brew install tflint` |
 | `tfsec` | Terraform security linter | `brew install tfsec` |
 | `nixfmt` | Nix formatter | `nix profile install nixpkgs#nixfmt` |
+| `rust-script` + `cargo` (clippy) | Linter for rust-script files | `cargo install rust-script` (needs a Rust toolchain) |
 
 ## Installation
 
@@ -127,7 +128,7 @@ Languages are supported through a combination of Treesitter (syntax highlighting
 | Language | Treesitter | LSP | Formatter | Linter |
 |----------|-----------|-----|-----------|--------|
 | Lua | ✓ | `lua_ls` | `stylua` | — |
-| Rust | ✓ | `rust_analyzer` | — | — |
+| Rust | ✓ | `rust_analyzer` (+ `rust_analyzer_script` for rust-script) | — | `clippy` (rust-script files only, see below) |
 | Go | ✓ | — | — | — |
 | Python | ✓ | — | — | — |
 | Bash | ✓ | `bashls` | — | — |
@@ -141,6 +142,53 @@ Languages are supported through a combination of Treesitter (syntax highlighting
 | Dockerfile | ✓ | — | — | — |
 | Vim / Vimdoc | ✓ | — | — | — |
 | Nix | ✓ | `nil` | `nixfmt` | — |
+
+---
+
+## Linting rust-script files
+
+Single-file [rust-script](https://rust-script.org/) files (a `.rs` file starting
+with `#!/usr/bin/env rust-script` and an inline `cargo` dependency block) are
+**not** part of a Cargo project, so the default `rust_analyzer` (rooted at the
+git dir) can't resolve their dependencies out of the box.
+
+This config gives them full IDE support anyway (implemented in
+`lua/utils/rust-script.lua`, wired up from `lua/plugins/nvim-lspconfig.lua`):
+
+**Completion, hover, go-to-def (LSP):** a dedicated `rust_analyzer_script`
+client is started for each rust-script buffer, rooted at the Cargo project that
+`rust-script -p` generates. Since the generated `Cargo.toml` points at the
+original file, line numbers are correct and deps (`anyhow`, `xshell`, …)
+resolve. The git-rooted `rust_analyzer`'s diagnostics are suppressed on that
+buffer so they don't appear twice; normal Cargo projects are completely
+unaffected.
+
+**Linting (nvim-lint):** the `scripts/rust-script-clippy` wrapper runs
+`rust-script -p` then `cargo clippy --message-format=json` inside the generated
+project. A self-contained parser matches diagnostics by absolute path (the
+builtin clippy parser's relative-path match breaks when the script is under
+Neovim's cwd). Linting is **live** — it triggers on `TextChanged`/`TextChangedI`
+as well as save/enter, and nvim-lint cancels stale runs so rapid typing doesn't
+pile up clippy processes.
+
+**Limitations:**
+- **First run is slow.** clippy/rust-analyzer must compile the script's
+  dependencies once (potentially tens of seconds). Results are cached afterwards,
+  keyed on the file contents — editing the `cargo` block triggers a rebuild.
+- **Requires `rust-script` and a Rust toolchain with clippy** installed and on
+  `$PATH` (it is *not* managed by Mason).
+- **One extra rust-analyzer process per rust-script buffer** (it can't share the
+  main client, which is rooted at your git repo / Cargo workspace).
+- Live linting reflects the last **saved** file contents — clippy reads from
+  disk, so insert-mode edits show up after a save. Completion/LSP is always
+  current (it reads the in-memory buffer).
+
+**Future:** this workaround may become unnecessary once Cargo's built-in
+single-file scripting stabilizes. It already exists on nightly behind
+`cargo +nightly -Zscript` ([tracking issue
+#12207](https://github.com/rust-lang/cargo/issues/12207)) and uses the same
+inline `cargo` manifest syntax. Once it lands in stable Rust, the wrapper could
+shell out to `cargo` directly instead of `rust-script -p`.
 
 ---
 
@@ -179,6 +227,10 @@ Languages are supported through a combination of Treesitter (syntax highlighting
          ├── undotree.lua       # Visual undo history
          ├── nvim-dap.lua       # Debugging (nvim-dap + codelldb + persistent-breakpoints)
          └── which-key.lua      # Keymap discovery popup
+     └── utils/
+         └── rust-script.lua    # rust-script linting + dedicated rust-analyzer client
+├── scripts/
+│   └── rust-script-clippy     # clippy wrapper for rust-script files (used by nvim-lint)
 ```
 
 ---

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Lint a rust-script file using clippy.
+# rust-script -p generates (and caches) a Cargo project for the script;
+# we run clippy inside it so dependencies declared in the script's
+# `cargo` doc-comment block resolve correctly.
+set -euo pipefail
+
+script="$1"
+proj="$(rust-script -p "$script" 2>/dev/null)"
+cd "$proj"
+exec cargo clippy --message-format=json 2>/dev/null

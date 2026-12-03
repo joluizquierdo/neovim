@@ -46,6 +46,13 @@ local function lsp_on_attach(ev)
 	end
 
 	local bufnr = ev.buf
+
+	-- rust-script buffers: a dedicated rust_analyzer_script client provides
+	-- diagnostics; suppress the git-rooted rust_analyzer's to avoid duplicates.
+	if client.name == "rust_analyzer" then
+		require("utils.rust-script").suppress_main_ra_diagnostics(client, bufnr)
+	end
+
 	local opts = { noremap = true, silent = true, buffer = bufnr }
 	if client:supports_method("textDocument/codeAction", bufnr) then
 		opts.desc = "LSP Organize imports"
@@ -175,12 +182,24 @@ require("mason-lspconfig").setup({
 -- =========================================
 -- Configure rust_analyzer
 -- =========================================
-vim.lsp.config("rust_analyzer", {
-	settings = {
-		["rust-analyzer"] = {
-			cargo = { features = "all" },
-		},
+local rust_analyzer_settings = {
+	["rust-analyzer"] = {
+		cargo = { features = "all" },
 	},
+}
+
+vim.lsp.config("rust_analyzer", {
+	settings = rust_analyzer_settings,
+})
+
+-- rust-script files get a dedicated rust-analyzer client (see utils/rust-script.lua)
+-- rooted at the Cargo project that `rust-script -p` generates.
+vim.api.nvim_create_autocmd("FileType", {
+	group = augroup,
+	pattern = "rust",
+	callback = function(ev)
+		require("utils.rust-script").start_ra(ev.buf, rust_analyzer_settings)
+	end,
 })
 
 -- =========================================
@@ -301,11 +320,22 @@ lint.linters_by_ft = {
 	dockerfile = { "hadolint" },
 }
 
--- Native autocommand to trigger linting on file enter, save, and exit insert mode
+-- rust-script files: lint with clippy via the Cargo project that
+-- `rust-script -p` generates (see scripts/rust-script-clippy + utils/rust-script.lua).
+lint.linters.rust_script_clippy = require("utils.rust-script").clippy_linter
+
+-- Native autocommand to trigger linting on file enter, save, and on change
+-- (TextChanged/TextChangedI make rust-script linting live, incl. insert mode;
+-- nvim-lint cancels stale in-flight runs so rapid typing doesn't pile up procs).
 local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
-vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
+vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave", "TextChanged", "TextChangedI" }, {
 	group = lint_augroup,
 	callback = function()
+		-- rust-script files need the dedicated linter
+		if vim.bo.filetype == "rust" and require("utils.rust-script").is_rust_script(0) then
+			lint.try_lint("rust_script_clippy")
+			return
+		end
 		lint.try_lint()
 	end,
 })
