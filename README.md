@@ -102,7 +102,18 @@ nvim   # plugins are fetched automatically on first launch
 ```
 
 On first launch Neovim will download all plugins declared in `lua/plugins/`.
-Run `:pack update` at any time to update plugins to their latest revisions.
+
+## Update of plugins
+
+To update plugins you can run inside neovim the command:
+
+```bash
+:lua vim.pack.update()
+```
+
+A buffer will open with all the update changes, if you want to confirm them
+just type ```:w```.
+
 
 ## Usage
 
