@@ -65,7 +65,7 @@ his nice guide about Neovim setup in 2026 and explaining the virtues of Neovim
 - **`make` + a C compiler (`gcc` or `clang`)** — needed to compile the `telescope-fzf-native` C extension on first install/update
 - **A Nerd Font** — `blink.cmp` and `mini.icons` render glyphs from a Nerd Font; install one (e.g. [JetBrainsMono Nerd Font](https://www.nerdfonts.com/)) and set it in your terminal emulator
 - **`lazygit`** — For git management
-- **`opencode`** - AI agent integrated into Neovim
+- **`opencode`** (v2) - AI agent; start it yourself in a terminal (opencode.nvim won't auto-start it)
 - **`Node.js`** — required at runtime by `bashls` and `ts_ls`; install via `nvm` or your system package manager.
 
 > [!IMPORTANT]
